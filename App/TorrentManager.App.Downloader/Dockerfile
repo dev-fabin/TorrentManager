@@ -1,0 +1,48 @@
+# ============================================================
+# BASE: Runtime para produção
+# ============================================================
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+WORKDIR /app
+
+ARG ENVIRONMENT=Production
+ENV ASPNETCORE_ENVIRONMENT=$ENVIRONMENT
+
+# ============================================================
+# BUILD
+# ============================================================
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+COPY ./App/TorrentManager.App.Downloader/*.csproj ./App/TorrentManager.App.Downloader/
+COPY ./Application/TorrentManager.Application/*.csproj ./Application/TorrentManager.Application/
+COPY ./Domain/TorrentManager.Domain/*.csproj ./Domain/TorrentManager.Domain/
+COPY ./Contracts/TorrentManager.Contracts/*.csproj ./Contracts/TorrentManager.Contracts/
+COPY ./Data/TorrentManager.Data.EF/*.csproj ./Data/TorrentManager.Data.EF/
+COPY ./Infra/TorrentManager.Infra.EntityFramework/*.csproj ./Infra/TorrentManager.Infra.EntityFramework/
+COPY ./Infra/TorrentManager.Infra.AMQP/*.csproj ./Infra/TorrentManager.Infra.AMQP/
+COPY ./Infra/TorrentManager.Infra.QBitTorrent/*.csproj ./Infra/TorrentManager.Infra.QBitTorrent/
+COPY ./Infra/TorrentManager.Infra.Quartz/*.csproj ./Infra/TorrentManager.Infra.Quartz/
+
+RUN dotnet restore ./App/TorrentManager.App.Downloader/TorrentManager.App.Downloader.csproj
+
+COPY . .
+
+WORKDIR /src/App/TorrentManager.App.Downloader
+RUN dotnet build -c Release -o /app/build
+
+# ============================================================
+# PUBLISH
+# ============================================================
+FROM build AS publish
+RUN dotnet publish "TorrentManager.App.Downloader.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+
+# ============================================================
+# FINAL
+# ============================================================
+FROM base AS final
+WORKDIR /app
+
+COPY --from=publish /app/publish .
+
+ENTRYPOINT ["dotnet", "TorrentManager.App.Downloader.dll"]

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>f515f32e-afd7-427d-872e-c15edd329278</UserSecretsId>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfileContext>..\..</DockerfileContext>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MassTransit" Version="8.0.0" />
+    <PackageReference Include="MassTransit.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.0.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Application\TorrentManager.Application\TorrentManager.Application.csproj" />
+    <ProjectReference Include="..\..\Data\TorrentManager.Data.EF\TorrentManager.Data.EF.csproj" />
+    <ProjectReference Include="..\..\Infra\TorrentManager.Infra.EntityFramework\TorrentManager.Infra.EntityFramework.csproj" />
+    <ProjectReference Include="..\..\Infra\TorrentManager.Infra.QBitTorrent\TorrentManager.Infra.QBitTorrent.csproj" />
+  </ItemGroup>
+
+</Project>

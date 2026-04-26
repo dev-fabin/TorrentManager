@@ -1,0 +1,90 @@
+version: '3.9'
+
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    environment:
+      SA_PASSWORD: '$p6XW3xKWiGg&hXU'
+      ACCEPT_EULA: "Y"
+    volumes:
+      - /var/lib/mssql:/var/opt/mssql
+    ports:
+      - "1433:1433"
+    restart: unless-stopped
+    mem_limit: 3g
+    networks:
+      - backend
+      
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin123
+    volumes:
+      - /var/lib/rabbitmq:/var/lib/rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    restart: unless-stopped
+    networks:
+      - backend
+      
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent
+    container_name: qbittorrent
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+      - WEBUI_PORT=8080
+    ports:
+      - "8080:8080"
+    networks:
+      - backend
+      
+    restart: unless-stopped
+
+    volumes:
+      - /var/lib/qbittorrent/config:/config
+      - /srv/downloads:/downloads
+  api:
+    image: torrent-manager-api
+    container_name: torrent-api
+    build:
+      context: .
+      dockerfile: App/TorrentManager.App.WebApi/Dockerfile
+    depends_on:
+      - sqlserver
+      - rabbitmq
+      - qbittorrent
+    ports:
+      - "5000:8081"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://0.0.0.0:8081
+    networks:
+      - backend
+
+  worker:
+    image: torrent-manager-worker
+    container_name: torrent-worker
+    build:
+      context: .
+      dockerfile: App/TorrentManager.App.Downloader/Dockerfile
+    depends_on:
+      - sqlserver
+      - rabbitmq
+      - qbittorrent
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    volumes:
+      - /srv/downloads:/app/downloads
+      - /srv/media/filmes:/app/filmes
+    networks:
+      - backend
+networks:
+  backend:
+    driver: bridge

@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+
+  api:
+    image: torrent-manager-api
+    container_name: torrent-api
+    build:
+      context: .
+      dockerfile: TorrentManager.App.WebApi/Dockerfile
+    ports:
+      - "5000:8081"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    networks:
+      - torrent-network
+
+networks:
+  torrent-network:
+    driver: bridge

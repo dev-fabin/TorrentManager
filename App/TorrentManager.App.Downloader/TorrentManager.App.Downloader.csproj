@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-TorrentManager.App.Downloader-3898800b-2499-4e06-aa79-59f5850ec8e8</UserSecretsId>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfileContext>..\..</DockerfileContext>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MassTransit" Version="8.0.0" />
+    <PackageReference Include="MassTransit.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Configurations\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Application\TorrentManager.Application\TorrentManager.Application.csproj" />
+    <ProjectReference Include="..\..\Contracts\TorrentManager.Contracts\TorrentManager.Contracts.csproj" />
+    <ProjectReference Include="..\..\Data\TorrentManager.Data.EF\TorrentManager.Data.EF.csproj" />
+    <ProjectReference Include="..\..\Infra\TorrentManager.Infra.AMQP\TorrentManager.Infra.AMQP.csproj" />
+    <ProjectReference Include="..\..\Infra\TorrentManager.Infra.EntityFramework\TorrentManager.Infra.EntityFramework.csproj" />
+    <ProjectReference Include="..\..\Infra\TorrentManager.Infra.QBitTorrent\TorrentManager.Infra.QBitTorrent.csproj" />
+    <ProjectReference Include="..\..\Infra\TorrentManager.Infra.Quartz\TorrentManager.Infra.Quartz.csproj" />
+  </ItemGroup>
+</Project>

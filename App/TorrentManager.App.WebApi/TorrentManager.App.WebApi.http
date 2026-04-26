@@ -1,0 +1,6 @@
+@TorrentManager.App.WebApi_HostAddress = http://localhost:5197
+
+GET {{TorrentManager.App.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
